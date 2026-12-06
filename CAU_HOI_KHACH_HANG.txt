@@ -1,0 +1,87 @@
+BỘ CÂU HỎI CHỐT WEBSITE DOANH NGHIỆP BỌC XỐP TRÁI CÂY
+
+Hãy bắt đầu bằng nhóm 1–4 để xác định phạm vi và lấy tài liệu. Các mục còn lại dùng để chốt bản bàn giao. Đề nghị khách gửi ảnh, bảng giá và ví dụ website họ thích cùng câu trả lời.
+
+1. MỤC TIÊU VÀ KHÁCH HÀNG
+1) Mục tiêu chính: giới thiệu doanh nghiệp, nhận tư vấn Zalo, nhận báo giá hay đặt hàng trực tiếp?
+2) Khách chính là nhà vườn, vựa trái cây, cửa hàng, hợp tác xã hay nhà phân phối?
+3) Phục vụ địa phương nào? Có bán toàn quốc hoặc xuất khẩu không?
+4) Sau khi xem trang, hành động ưu tiên của khách là gọi điện, nhắn Zalo hay gửi form?
+5) Thành công được đo bằng số cuộc chat, yêu cầu báo giá, cuộc gọi hay doanh số? Có mục tiêu cụ thể không?
+
+2. THƯƠNG HIỆU VÀ THÔNG TIN DOANH NGHIỆP
+6) Tên thương hiệu, tên pháp lý và thông tin đăng ký cần công bố là gì?
+7) Logo, màu sắc, phông chữ, khẩu hiệu đã có chưa? Ai cung cấp tệp gốc?
+8) Địa chỉ, giờ làm việc, số điện thoại, email và số Zalo chính thức là gì?
+9) Có Zalo cá nhân hay Zalo OA? Ai phụ trách trả lời, khung giờ nào và thời gian phản hồi thực tế?
+10) Muốn thể hiện lợi thế nào? Có tài liệu/ảnh/chứng từ để chứng minh các thông tin đó không?
+
+3. SẢN PHẨM BỌC XỐP
+11) Danh sách sản phẩm và mã hàng thực tế gồm những gì? Dành cho ổi, xoài, mận loại nào?
+12) Mỗi mã có chiều dài, đường kính/độ giãn, độ dày, màu và vật liệu gì?
+13) Đơn vị bán là túi, kg, bó, bao hay thùng? Mỗi bao chứa bao nhiêu và có sai số không?
+14) Giá lẻ, giá sỉ và các bậc số lượng ra sao? Giá đã gồm thuế, phí đóng gói và vận chuyển chưa?
+15) Mức đặt tối thiểu là bao nhiêu? Có hàng sẵn hay cần thời gian sản xuất?
+16) Có nhận quy cách riêng không? Điều kiện, số lượng tối thiểu và thời gian đáp ứng?
+17) Có gửi mẫu không? Ai chịu phí mẫu và phí giao? Khách xác nhận mẫu bằng cách nào?
+18) Có ảnh chụp/video thực tế, bảng quy cách, tài liệu vật liệu hoặc chứng từ cần đăng không?
+19) Có thông tin nào không được công khai, ví dụ giá sỉ, khách hàng hoặc năng lực sản xuất?
+
+4. PHẠM VI VÀ GIAO DIỆN
+20) Cần các trang nào: trang chủ, danh mục, chi tiết sản phẩm, giới thiệu, tin tức, liên hệ, chính sách?
+21) Cần website tiếng Việt hay thêm tiếng Anh/ngôn ngữ khác?
+22) Có 2–3 website tham khảo? Thích điểm nào về bố cục, màu, nội dung và cách tư vấn?
+23) Khách thường xem bằng điện thoại hay máy tính? Có yêu cầu trình duyệt hoặc thiết bị cụ thể không?
+24) Chỉ nhận yêu cầu báo giá hay cần giỏ hàng, đơn hàng, thanh toán và theo dõi giao hàng?
+
+5. TƯ VẤN VÀ LIÊN KẾT ZALO
+25) Bấm Zalo mở liên hệ cá nhân, mở OA hay có nhu cầu tích hợp API? Đây là các phạm vi khác nhau.
+26) Cần khách gửi kèm tên sản phẩm, kích thước trái, số lượng, địa chỉ hay ảnh trước khi tư vấn không?
+27) Có muốn form thông báo qua email hoặc kết nối CRM không? Ai quản lý tài khoản dịch vụ?
+28) Nếu cần nhắn tự động qua Zalo OA, doanh nghiệp đã có OA và điều kiện sử dụng API cần thiết chưa? Nội dung/tình huống gửi nào cần thiết?
+29) Khi ngoài giờ hoặc không có người phản hồi, website nên hướng dẫn khách thế nào?
+
+6. QUẢN TRỊ VÀ DỮ LIỆU
+30) Ai cần quyền quản trị? Một người hay nhiều người, có cần phân quyền không?
+31) Người quản trị có cần tự sửa sản phẩm, ảnh, giá và bài viết qua giao diện không?
+32) Yêu cầu tư vấn cần trạng thái mới/đang xử lý/đã chốt, ghi chú hay phân cho nhân viên không?
+33) Cần tìm kiếm, lọc theo thời gian, xuất Excel/CSV và báo cáo nào?
+34) Thời hạn lưu thông tin khách là bao lâu? Ai tiếp nhận yêu cầu xem, sửa, xóa dữ liệu?
+35) Ai chịu trách nhiệm sao lưu, bảo mật tài khoản và khôi phục khi có sự cố?
+
+7. CHÍNH SÁCH BÁN HÀNG VÀ NỘI DUNG
+36) Điều kiện thanh toán, đặt cọc, giao nhận và xử lý hàng lỗi/thiếu là gì?
+37) Phí vận chuyển được tính thế nào, thời gian giao dự kiến theo khu vực?
+38) Nội dung nào đã được duyệt để công bố? Ai duyệt bản cuối về giá, thông số và cam kết sản phẩm?
+39) Có cần đăng chính sách mua bán, riêng tư, điều khoản sử dụng hoặc thông tin pháp lý cụ thể không? Ai xác nhận nội dung?
+
+8. SEO, HẠ TẦNG VÀ BÀN GIAO
+40) Khách thường tìm bằng các từ khóa và tên địa phương nào?
+41) Có tên miền, hosting PHP, SSL và email doanh nghiệp chưa? Ai sở hữu và thanh toán gia hạn?
+42) Có website cũ cần chuyển nội dung hoặc giữ đường dẫn không?
+43) Có cần Google Analytics, Search Console hoặc đo lượt nhấp Zalo không? Ai sở hữu tài khoản và duyệt cách thu thập dữ liệu?
+44) Ngân sách, ngày cần chạy và người có quyền chốt phạm vi là ai?
+45) Tiêu chí nghiệm thu: trang nào, thao tác nào, thiết bị nào và dữ liệu mẫu nào phải chạy đúng?
+46) Ai vận hành sau bàn giao? Có cần đào tạo, tài liệu, bảo trì và hỗ trợ định kỳ không?
+
+MẪU CHỐT PHẠM VI SAU CUỘC TRAO ĐỔI
+- Mục tiêu chính và đối tượng phục vụ:
+- Trang và chức năng bắt buộc trong đợt đầu:
+- Chức năng để đợt sau:
+- Thương hiệu, đầu mối, số Zalo đã xác thực:
+- Danh mục, quy cách, ảnh và bảng giá được duyệt:
+- Luồng nhận và xử lý yêu cầu tư vấn:
+- Dữ liệu được thu thập, thời hạn lưu và người phụ trách:
+- Tên miền, hosting, tài khoản do bên nào sở hữu:
+- Tài liệu khách còn thiếu và hạn cung cấp:
+- Ngân sách, thời hạn và số vòng chỉnh sửa:
+- Người duyệt nội dung, người nghiệm thu:
+- Điều kiện bảo trì và bàn giao mã nguồn:
+
+KHOẢNG TRỐNG CẦN CHỐT CỦA BẢN HIỆN TẠI
+- Tên Doanh Nghiệp A và số 123456789 là dữ liệu tạm.
+- Giá, quy cách và hình vẽ là dữ liệu minh họa, chưa được doanh nghiệp xác nhận.
+- Nút Zalo chỉ mở liên hệ khi cấu hình số hợp lệ; không tự nhắn tin.
+- Có danh sách tư vấn và xuất CSV; chưa có CMS sửa sản phẩm, giỏ hàng hay thanh toán.
+- Cần cấu hình mật khẩu quản trị riêng trước khi sử dụng.
+- Cần thông tin liên hệ thật, chính sách được duyệt và hosting PHP/HTTPS trước khi vận hành.

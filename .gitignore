@@ -1,0 +1,5 @@
+/storage/*
+!/storage/.gitkeep
+/config.local.php
+/.runtime/
+*.log

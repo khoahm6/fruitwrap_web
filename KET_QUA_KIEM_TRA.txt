@@ -1,0 +1,30 @@
+KẾT QUẢ KIỂM TRA — 04/12/2026 (giờ Việt Nam)
+
+Môi trường: Windows, PHP portable 8.4.28 từ php.net, Python 3, trình duyệt trong ứng dụng.
+
+Đã đạt:
+- Kiểm tra cú pháp tất cả tệp PHP; kiểm tra cú pháp JavaScript bằng Node.
+- tests/smoke.py chạy PHP thật với thư mục dữ liệu tạm và mật khẩu chỉ dành cho kiểm thử.
+- Trang chủ và tài nguyên trả thành công; tiêu đề, tên doanh nghiệp và giá mẫu hiển thị đúng.
+- Cookie phiên và các header bảo vệ được thiết lập.
+- Tệp cấu hình, mã dùng chung, dữ liệu và công cụ CLI không truy cập được qua web root public.
+- Form từ chối GET, CSRF sai, số điện thoại sai, sản phẩm ngoài danh mục, số lượng sai, thiếu đồng ý và honeypot.
+- Yêu cầu hợp lệ lưu đúng một bản ghi và hiển thị xác nhận sau chuyển hướng.
+- Giới hạn gửi liên tiếp hoạt động.
+- Xuất CSV yêu cầu đăng nhập; mật khẩu sai bị từ chối; đăng nhập đúng xem được yêu cầu.
+- Nội dung có thẻ HTML được escape khi hiển thị; CSV xử lý ô bắt đầu bằng ký tự công thức.
+- Tìm kiếm quản trị và đăng xuất hoạt động.
+- Năm lần đăng nhập sai kích hoạt giới hạn, đổi cookie phiên không bỏ qua giới hạn.
+- Không có lỗi, cảnh báo hoặc thông báo deprecated trong log PHP của bộ kiểm thử HTTP.
+- Trình duyệt desktop: lọc xoài, mở chi tiết, chọn sản phẩm vào form và tìm “man” ra mận hoạt động.
+- Trình duyệt ở chiều rộng 390px: menu đóng/mở, điều hướng và form hiển thị phù hợp; không tràn ngang.
+- Số Zalo mẫu không tạo liên kết chat giả; nút hiển thị thông báo cần cấu hình.
+- Không có lỗi/cảnh báo console trong lần kiểm tra giao diện.
+
+Giới hạn:
+- Chưa đưa website lên hosting; chưa kiểm tra cấu hình Apache/Nginx của một nhà cung cấp thực tế.
+- Chưa thử Zalo với tài khoản thật vì số 123456789 là số mẫu.
+- Giá, ảnh SVG và quy cách là nội dung minh họa.
+- Giao diện di động được kiểm tra bằng viewport trình duyệt, chưa kiểm tra trên điện thoại vật lý.
+- Dữ liệu kiểm thử được lưu trong thư mục tạm và đã được công cụ dọn; không tạo khách hàng giả trong storage vận hành.
+- Cần tự cấu hình mật khẩu quản trị và thông tin doanh nghiệp trước khi sử dụng thực tế.

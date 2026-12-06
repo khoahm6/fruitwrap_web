@@ -1,0 +1,110 @@
+"""HTTP integration checks using a real PHP server and temporary isolated storage."""
+import argparse
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--php', default='php')
+args = parser.parse_args()
+root = Path(__file__).resolve().parents[1]
+php = args.php if args.php == 'php' else str(Path(args.php).resolve())
+password = 'test-only-password-9Y!'
+password_hash = subprocess.check_output([php, '-r', 'echo password_hash(trim(stream_get_contents(STDIN)), PASSWORD_DEFAULT);'], input=password.encode()).decode()
+with socket.socket() as sock:
+    sock.bind(('127.0.0.1', 0))
+    port = sock.getsockname()[1]
+base = f'http://127.0.0.1:{port}'
+jar = http.cookiejar.CookieJar()
+client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+def request(path, data=None, opener=client):
+    payload = urllib.parse.urlencode(data).encode() if data is not None else None
+    try:
+        response = opener.open(base + path, payload, timeout=5)
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode('utf-8-sig'), error.headers
+    with response:
+        return response.status, response.read().decode('utf-8-sig'), response.headers
+
+def csrf(body):
+    return re.search(r'name="csrf" value="([a-f0-9]+)"', body).group(1)
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+    print('PASS:', message)
+
+with tempfile.TemporaryDirectory(prefix='fruitwrap-check-') as temp:
+    env = dict(os.environ, ADMIN_PASSWORD_HASH=password_hash, LEAD_STORAGE_DIR=temp)
+    log_path = Path(temp) / 'server.log'
+    with log_path.open('w+b') as log:
+        server = subprocess.Popen([php, '-S', f'127.0.0.1:{port}', '-t', str(root / 'public')], cwd=root, env=env, stdout=log, stderr=log)
+        try:
+            for attempt in range(50):
+                try:
+                    status, home, headers = request('/')
+                    break
+                except (urllib.error.URLError, OSError):
+                    time.sleep(.1)
+            else:
+                raise RuntimeError('PHP server did not start')
+            check(status == 200 and 'Doanh Nghiệp A' in home and '180đ' in home, 'Home renders configured brand and illustrative prices')
+            check('frame-ancestors' in headers['Content-Security-Policy'], 'Security headers present')
+            check('HttpOnly' in headers['Set-Cookie'] and 'SameSite=Lax' in headers['Set-Cookie'], 'Session cookie protected')
+            check('data-unconfigured="true"' in home and 'https://zalo.me/123456789' not in home, 'Placeholder Zalo does not create an invalid contact link')
+            for path in ['assets/style.css','assets/app.js','assets/favicon.svg','assets/hero.svg','assets/guava.svg','assets/mango.svg','assets/plum.svg','assets/custom.svg','assets/packing.svg','privacy.php']:
+                check(request('/'+path)[0] == 200, 'Available resource: '+path)
+            for path in ['/config.php','/config.local.php','/app/products.php','/storage/leads.jsonl','/tools/password.php','/../config.php']:
+                check(request(path)[0] == 404, 'Private source/data inaccessible: '+path)
+            check(request('/consult.php')[0] == 405, 'Form endpoint rejects GET')
+            check('Đăng nhập' in request('/admin.php?export=csv')[1], 'CSV export requires login')
+            token = csrf(home)
+            valid = dict(csrf=token, name='Khách kiểm thử', phone='0901234567', product='guava', quantity='1000', message='=1+1', consent='1', website='')
+            status, body, _ = request('/consult.php', dict(valid, csrf='invalid'))
+            check('Phiên làm việc đã hết hạn' in body and not (Path(temp)/'leads.jsonl').exists(), 'Invalid CSRF cannot persist lead')
+            _, body, _ = request('/consult.php', dict(valid, phone='123', consent='', product='unknown', quantity='-1'))
+            check('di động Việt Nam hợp lệ' in body and 'chọn sản phẩm' in body and not (Path(temp)/'leads.jsonl').exists(), 'Invalid phone, product, quantity and consent rejected')
+            _, body, _ = request('/consult.php', dict(valid, website='bot.example'))
+            check('Yêu cầu không hợp lệ' in body, 'Honeypot rejects automated submission')
+            _, body, _ = request('/consult.php', dict(valid, name='<script>alert(1)</script>'))
+            check('Đã lưu yêu cầu của bạn' in body, 'Valid form stored and redirects to success')
+            rows = (Path(temp)/'leads.jsonl').read_text(encoding='utf-8').splitlines()
+            check(len(rows) == 1 and json.loads(rows[0])['quantity'] == '1000', 'Exactly one durable lead written')
+            _, body, _ = request('/consult.php', dict(valid, csrf=csrf(body)))
+            check('chờ một phút' in body and len((Path(temp)/'leads.jsonl').read_text(encoding='utf-8').splitlines()) == 1, 'Duplicate rate limit prevents second write')
+            _, login, _ = request('/admin.php')
+            _, body, _ = request('/admin.php', dict(csrf=csrf(login), password='wrong'))
+            check('Mật khẩu không đúng' in body, 'Incorrect admin password rejected')
+            _, dashboard, _ = request('/admin.php', dict(csrf=csrf(body), password=password))
+            check('Yêu cầu tư vấn' in dashboard and '&lt;script&gt;' in dashboard and '<script>alert(1)</script>' not in dashboard, 'Admin login and escaped lead rendering')
+            _, csv, headers = request('/admin.php?export=csv')
+            check('text/csv' in headers['Content-Type'] and "'=1+1" in csv, 'CSV export guards formula cells')
+            check('Chưa có yêu cầu phù hợp' in request('/admin.php?q=does-not-exist')[1], 'Admin search filters data')
+            _, body, _ = request('/admin.php', dict(csrf=csrf(dashboard), action='logout'))
+            check('Đăng nhập' in body and 'Xuất CSV' not in body, 'Logout removes admin access')
+            for attempt in range(5):
+                _, body, _ = request('/admin.php', dict(csrf=csrf(body), password='wrong'))
+            status, body, _ = request('/admin.php', dict(csrf=csrf(body), password=password))
+            check(status == 429 and '15 phút' in body, 'Five failed logins activate persistent throttle')
+            fresh = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+            _, body, _ = request('/admin.php', opener=fresh)
+            status, body, _ = request('/admin.php', dict(csrf=csrf(body), password=password), opener=fresh)
+            check(status == 429, 'New session does not bypass login throttle')
+            log.flush()
+            log.seek(0)
+            log_text = log.read().decode(errors='replace')
+            check('Fatal error' not in log_text and 'PHP Warning' not in log_text and 'PHP Deprecated' not in log_text, 'No PHP runtime warnings or errors')
+            print('All HTTP integration checks passed. Test storage automatically removed.')
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
