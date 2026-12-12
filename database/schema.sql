@@ -1,0 +1,109 @@
+CREATE TABLE IF NOT EXISTS shop_meta (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ initialized TINYINT NOT NULL DEFAULT 0,
+ revision BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ schema_version INT NOT NULL DEFAULT 3
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO shop_meta (id, initialized) VALUES (1, 0);
+
+CREATE TABLE IF NOT EXISTS products (
+ id VARCHAR(64) PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ code VARCHAR(40) NOT NULL UNIQUE,
+ category VARCHAR(40) NOT NULL,
+ fruit_type VARCHAR(24) NOT NULL,
+ unit VARCHAR(16) NOT NULL,
+ label VARCHAR(50) NOT NULL,
+ fruit VARCHAR(120) NOT NULL,
+ size VARCHAR(80) NOT NULL,
+ color VARCHAR(20) NOT NULL,
+ price BIGINT UNSIGNED NULL,
+ stock BIGINT UNSIGNED NOT NULL,
+ active TINYINT NOT NULL,
+ version INT UNSIGNED NOT NULL,
+ image VARCHAR(255) NOT NULL,
+ description TEXT NOT NULL,
+ legacy_category VARCHAR(40) NULL,
+ INDEX category_active (category, active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS orders (
+ id VARCHAR(40) PRIMARY KEY,
+ token CHAR(48) NOT NULL UNIQUE,
+ nonce VARCHAR(96) NOT NULL UNIQUE,
+ created_at VARCHAR(40) NOT NULL,
+ client_hash CHAR(64) NOT NULL,
+ customer_json JSON NOT NULL,
+ quote_json JSON NOT NULL,
+ bank_json JSON NULL,
+ history_json JSON NOT NULL,
+ status VARCHAR(20) NOT NULL,
+ payment_status VARCHAR(20) NOT NULL,
+ version INT UNSIGNED NOT NULL,
+ INDEX status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS order_items (
+ order_id VARCHAR(40) NOT NULL,
+ line_number INT UNSIGNED NOT NULL,
+ product_id VARCHAR(64) NOT NULL,
+ name VARCHAR(120) NOT NULL,
+ code VARCHAR(40) NOT NULL,
+ unit VARCHAR(16) NOT NULL,
+ price BIGINT UNSIGNED NOT NULL,
+ quantity BIGINT UNSIGNED NOT NULL,
+ total BIGINT UNSIGNED NOT NULL,
+ PRIMARY KEY (order_id, line_number),
+ CONSTRAINT order_items_order FOREIGN KEY (order_id) REFERENCES orders(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS inventory_movements (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ product_id VARCHAR(64) NOT NULL,
+ movement_time VARCHAR(40) NOT NULL,
+ delta BIGINT NOT NULL,
+ stock_after BIGINT UNSIGNED NOT NULL,
+ reason TEXT NOT NULL,
+ INDEX product_history (product_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS shop_settings (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ settings_json JSON NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS leads (
+ id VARCHAR(32) PRIMARY KEY,
+ timestamp BIGINT NOT NULL,
+ created_at VARCHAR(40) NOT NULL,
+ name VARCHAR(80) NOT NULL,
+ phone VARCHAR(24) NOT NULL,
+ product VARCHAR(64) NOT NULL,
+ quantity VARCHAR(20) NOT NULL,
+ message TEXT NOT NULL,
+ consent TINYINT NOT NULL,
+ ip_hash CHAR(64) NOT NULL,
+ INDEX client_rate (ip_hash, timestamp)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admins (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ username VARCHAR(64) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ updated_at VARCHAR(40) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admin_login_attempts (
+ client_hash CHAR(64) PRIMARY KEY,
+ window_start BIGINT NOT NULL,
+ attempts INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admin_notification_reads (
+ kind VARCHAR(16) NOT NULL,
+ order_id VARCHAR(40) NOT NULL,
+ read_at VARCHAR(40) NOT NULL,
+ PRIMARY KEY (kind, order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

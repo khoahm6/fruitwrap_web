@@ -1,30 +1,102 @@
-KẾT QUẢ KIỂM TRA — 04/12/2026 (giờ Việt Nam)
+KẾT QUẢ KIỂM TRA BẢN NÂNG CẤP — 06/12/2026 (giờ Việt Nam)
 
-Môi trường: Windows, PHP portable 8.4.28 từ php.net, Python 3, trình duyệt trong ứng dụng.
+Môi trường: Windows, PHP 8.4.28, Python 3, trình duyệt trong ứng dụng.
 
-Đã đạt:
-- Kiểm tra cú pháp tất cả tệp PHP; kiểm tra cú pháp JavaScript bằng Node.
-- tests/smoke.py chạy PHP thật với thư mục dữ liệu tạm và mật khẩu chỉ dành cho kiểm thử.
-- Trang chủ và tài nguyên trả thành công; tiêu đề, tên doanh nghiệp và giá mẫu hiển thị đúng.
-- Cookie phiên và các header bảo vệ được thiết lập.
-- Tệp cấu hình, mã dùng chung, dữ liệu và công cụ CLI không truy cập được qua web root public.
-- Form từ chối GET, CSRF sai, số điện thoại sai, sản phẩm ngoài danh mục, số lượng sai, thiếu đồng ý và honeypot.
-- Yêu cầu hợp lệ lưu đúng một bản ghi và hiển thị xác nhận sau chuyển hướng.
-- Giới hạn gửi liên tiếp hoạt động.
-- Xuất CSV yêu cầu đăng nhập; mật khẩu sai bị từ chối; đăng nhập đúng xem được yêu cầu.
-- Nội dung có thẻ HTML được escape khi hiển thị; CSV xử lý ô bắt đầu bằng ký tự công thức.
-- Tìm kiếm quản trị và đăng xuất hoạt động.
-- Năm lần đăng nhập sai kích hoạt giới hạn, đổi cookie phiên không bỏ qua giới hạn.
-- Không có lỗi, cảnh báo hoặc thông báo deprecated trong log PHP của bộ kiểm thử HTTP.
-- Trình duyệt desktop: lọc xoài, mở chi tiết, chọn sản phẩm vào form và tìm “man” ra mận hoạt động.
-- Trình duyệt ở chiều rộng 390px: menu đóng/mở, điều hướng và form hiển thị phù hợp; không tràn ngang.
-- Số Zalo mẫu không tạo liên kết chat giả; nút hiển thị thông báo cần cấu hình.
-- Không có lỗi/cảnh báo console trong lần kiểm tra giao diện.
+ĐÃ ĐẠT
+- Tất cả tệp PHP qua kiểm tra cú pháp; cả app.js và shop.js qua node --check.
+- tests/smoke.py: luồng cũ gồm tư vấn, CSRF, giới hạn gửi, đăng nhập, tìm kiếm, CSV và giới hạn đăng nhập vẫn hoạt động.
+- tests/commerce.py: thêm/sửa/xóa qua số lượng 0, không mua sản phẩm chỉ báo giá, từ chối số âm và vượt tồn.
+- Tính phí giao theo nhóm số túi, nhận tại kho, ngưỡng miễn phí; số tiền được tính ở máy chủ.
+- Giá đổi trong khi đang thanh toán buộc người mua kiểm tra tổng mới; không âm thầm đặt giá khác.
+- Đặt đơn lưu tổng, giữ kho cùng một thao tác. Gửi lại POST không tạo trùng hoặc trừ kho lần nữa.
+- Chỉ trình duyệt trong phiên đặt hàng được xem biên nhận; quản trị cần đăng nhập.
+- Hủy đơn hoàn kho đúng một lần; không mở lại đơn hủy hoặc hủy đơn hoàn tất.
+- Đơn đang giao cần xác nhận hàng đã được trả lại trước khi hủy/hoàn kho.
+- Trạng thái thanh toán mặc định chưa thu tiền; đổi trạng thái cần xác nhận đã đối soát. Không bỏ qua bước xử lý đơn, không ghi hoàn tiền cho đơn chưa hủy.
+- Quản trị sửa giá, thêm sản phẩm và tồn đầu, ẩn sản phẩm mà giữ lịch sử đơn.
+- Upload PNG được chấp nhận; SVG và đường dẫn ảnh ngoài thư mục bị từ chối; ảnh phục vụ đúng Content-Type.
+- Điều chỉnh kho theo chênh lệch; thay đổi từ phiên bản cũ bị chặn, cũng áp dụng cho cấu hình phí.
+- Xuất CSV đơn, tìm kiếm/lọc và giới hạn tài nguyên dữ liệu ngoài public.
+- Hai tiến trình PHP cùng mua 8 trong 10 túi còn lại: chỉ một thành công, còn 2 túi, đúng một đơn.
+- Thao tác lưu bị hủy giữa chừng không ghi thay đổi kho; giới hạn 5 đơn/10 phút ngăn tiếp tục giữ kho.
+- Không có cảnh báo PHP, lỗi nghiêm trọng hoặc deprecated trong các luồng kiểm thử HTTP.
+- Trình duyệt: thêm 100 túi, đổi nhận tại kho tự tính lại phí và giữ thông tin người nhận; đặt đơn mẫu và thấy đơn trong quản trị.
+- Kiểm tra giao diện ở chiều rộng 390px và 1280px; checkout, sửa sản phẩm, danh sách kho và đơn không tràn ngang. Bảng có vùng cuộn riêng.
+- Kiểm tra lại kích thước nút chọn COD sau chỉnh CSS; không có lỗi/cảnh báo console trong lần xem thử.
 
-Giới hạn:
-- Chưa đưa website lên hosting; chưa kiểm tra cấu hình Apache/Nginx của một nhà cung cấp thực tế.
-- Chưa thử Zalo với tài khoản thật vì số 123456789 là số mẫu.
-- Giá, ảnh SVG và quy cách là nội dung minh họa.
-- Giao diện di động được kiểm tra bằng viewport trình duyệt, chưa kiểm tra trên điện thoại vật lý.
-- Dữ liệu kiểm thử được lưu trong thư mục tạm và đã được công cụ dọn; không tạo khách hàng giả trong storage vận hành.
-- Cần tự cấu hình mật khẩu quản trị và thông tin doanh nghiệp trước khi sử dụng thực tế.
+DỮ LIỆU VÀ GIỚI HẠN
+- Kiểm thử dùng thư mục tạm, tài khoản ngân hàng giả chỉ trong dữ liệu kiểm thử, không phát sinh giao dịch thật.
+- storage bàn giao trống, chỉ có .gitkeep; chưa có đơn hoặc ảnh khách thật và chưa cấu hình mật khẩu quản trị.
+- Bản D:\fruitwrap-php không bị ghi đè; bản nâng cấp đặt tại Web_Project.
+- Giá, tồn ban đầu 10.000 túi/mã, quy cách và phí giao vẫn là mẫu, cần doanh nghiệp xác nhận trước vận hành.
+- Chuyển khoản và hoàn tiền là ghi nhận thủ công, không gọi API ngân hàng/cổng thanh toán.
+- Phí giao theo số túi, chưa kết nối hãng vận chuyển hoặc tính khoảng cách/cân nặng.
+- Chưa đưa lên hosting, chưa kiểm tra trên điện thoại vật lý, chưa thử Zalo với số thật.
+- JSON phù hợp một máy chủ nhỏ; chưa có tài khoản khách hàng, phân quyền nhiều nhân viên hay hóa đơn điện tử.
+
+CẬP NHẬT TÁCH TRANG — 06/12/2026
+- index.php chỉ chứa trang chủ; products.php, product.php, about.php, guide.php, contact.php và faq.php là các trang riêng.
+- Menu, nút khám phá, liên kết mua hàng và footer trỏ tới trang PHP, không cuộn theo các mục cũ.
+- Trang chi tiết mở bằng id sản phẩm trong query string; tư vấn mở contact.php và chọn sẵn sản phẩm hợp lệ.
+- Form lỗi/thành công trả về contact.php, dữ liệu nhập vẫn được giữ khi có lỗi.
+- Header/footer được dùng chung qua app/site.php và app/views; mục menu hiện tại có aria-current.
+- Kiểm tra PHP, JavaScript, smoke.py (gồm các URL mới) và commerce.py đều đạt.
+- Trình duyệt đã thử Trang chủ → Sản phẩm → Chi tiết → Tư vấn, tìm kiếm không dấu, menu Giới thiệu và trang chi tiết ở chiều rộng 390px; không tràn ngang, không lỗi console.
+- Các quy trình tư vấn, giỏ hàng, đặt đơn và tồn kho vẫn hoạt động qua kiểm thử HTTP.
+- Liên kết #noi-dung chỉ phục vụ bỏ qua điều hướng bằng bàn phím, không dùng để thay thế chuyển trang.
+
+CẬP NHẬT NAVBAR, DANH MỤC VÀ BCE — 06/12/2026
+- Navbar chính dùng chung ở các trang khách hàng, giỏ/checkout, chính sách và quản trị; có sticky top 0, mục hiện tại và menu di động. Quản trị có thêm hàng menu phụ.
+- Ba danh mục Bao trái, Thùng xốp, Túi ni lông; dropdown loại trái là bộ lọc trong danh mục, không còn là danh mục cấp cao.
+- Trang chi tiết đổi SKU bằng dropdown cùng danh mục, đổi đúng giá/tồn và thêm đúng SKU vào giỏ.
+- Quản trị lưu riêng category, fruit_type và unit; đơn mới lưu đơn vị bán. Test dùng thùng xốp cho xoài để kiểm tra đơn vị thùng.
+- Mã nguồn phân Boundary/Control/Entity; public/*.php chỉ nạp bootstrap và controller. Giao diện nằm ngoài web root.
+- smoke.py đạt với các kiểm tra danh mục, bộ lọc, 404 và menu chính giống nhau trên nhiều trang.
+- commerce.py đạt, gồm nghiệp vụ cũ, phân loại/đơn vị mới, cạnh tranh tồn kho và đơn trùng.
+- catalog_migration.py đạt: giữ mã/giá/tồn/version/đơn/sổ kho, không thêm hàng mẫu cho dữ liệu cũ; chỉ lần ghi tiếp theo mới lưu schema v2.
+- Trình duyệt đã xác nhận Bao trái → Xoài, đổi kiểu sang Ổi, thêm giỏ đúng SKU; thùng hiển thị giá/thùng; navbar top=0 sau cuộn. Kiểm tra ở chiều rộng 390px/1280px, không tràn ngang; không lỗi console.
+- Tất cả dữ liệu kiểm thử nằm trong thư mục tạm. Storage bàn giao vẫn không có dữ liệu khách thật.
+
+CẬP NHẬT BAO XỐP/THUN, MYSQL VÀ ADMIN — 08/12/2026
+- Danh mục chỉ có 2 nút Bao xốp và Thun, không có ảnh/miêu tả trên nút. Ảnh sản phẩm vẫn giữ.
+- MySQL 8.4 chạy bằng Docker trên localhost:3307; PHP đã bật PDO MySQL. Database fruitwrap đã được khởi tạo các bảng và năm SKU mẫu.
+- Tài khoản admin vận hành chưa được tạo; chủ website tự chọn mật khẩu bằng php tools/admin.php.
+- Test MySQL thật trong database tạm riêng đã đạt: khởi tạo lặp không ghi đè, lưu mã băm, đăng nhập sai/đúng, reset mật khẩu và mất hiệu lực phiên cũ.
+- Đã kiểm tra lưu form tư vấn, rate limit, đơn và dòng hàng, giữ/hoàn kho, đơn trùng, cạnh tranh số hàng cuối và rollback.
+- Trong chế độ MySQL không tạo shop.json hoặc leads.jsonl. SQL dùng prepared statements và transaction InnoDB.
+- JSON cũ vẫn có kiểm thử tương thích; SKU danh mục ngừng hiển thị được ẩn, không xóa hoặc đổi sai loại hàng.
+- Mật khẩu database được tạo ngẫu nhiên trong .env/config.local.php, không đưa vào ZIP/Git. Không tạo mật khẩu admin mặc định.
+
+XÁC MINH BÀN GIAO MYSQL
+- tests/mysql_integration.py đã chạy thành công với MySQL thật, database thử được tạo riêng và dọn sau kiểm thử; database fruitwrap vận hành không bị ghi dữ liệu thử.
+- Trình duyệt xác nhận chính xác 2 link nút Bao xốp/Thun, không có img trong vùng danh mục; lọc Thun chỉ hiện SKU thun; 390px không tràn ngang và không lỗi console.
+- Trang admin chưa thiết lập hiển thị hướng dẫn tools/admin.php đúng; mật khẩu đầu tiên do người vận hành tự nhập.
+- Các bộ smoke, commerce, catalog_migration và kiểm tra cú pháp PHP/JS đều đạt sau cập nhật.
+- MySQL cục bộ tiếp tục chạy bằng Docker; server PHP xem thử được dừng khi bàn giao. Dùng php -S 127.0.0.1:8080 -t public để chạy website.
+
+YÊU CẦU MẬT KHẨU ADMIN — 12/12/2026
+- Khi tạo hoặc reset: 12–72 byte, có chữ, số 0–9 và ít nhất một dấu/ký hiệu; khoảng trắng không tính là ký tự đặc biệt.
+- Quy tắc dùng chung trong tools/admin.php và tools/password.php.
+- tests/password_policy.py đã đạt: thiếu từng nhóm, độ dài, mật khẩu Unicode, không bắt buộc cả hoa/lowercase, reset sai không ghi đè hash, reset đúng vẫn password_verify được.
+- Đã cập nhật cả bản D:/fruitwrap_web; không thay mật khẩu admin đang dùng.
+
+BỔ SUNG CHỮ HOA — 12/12/2026
+- Bắt buộc ít nhất một chữ hoa khi tạo/reset mật khẩu; hỗ trợ Unicode và chữ hoa tiếng Việt.
+- Kiểm thử thiếu chữ hoa bị từ chối, reset sai giữ nguyên hash, mật khẩu hợp lệ vẫn xác thực đúng. Đã cập nhật D:/fruitwrap_web.
+
+HIỆN/ẨN MẬT KHẨU ADMIN — 12/12/2026
+- Thêm nút con mắt: mặc định ẩn, bấm hiện và bấm lại ẩn; giữ nguyên nội dung đang nhập.
+- Đã kiểm tra trực tiếp trên trình duyệt bằng nội dung thử; không có lỗi console. PHP lint và node --check đều đạt.
+- Đã cập nhật cả D:/fruitwrap_web; không thay mật khẩu hoặc dữ liệu xác thực hiện tại.
+
+THÔNG BÁO CHƯA ĐỌC ADMIN — 12/12/2026
+- Huy hiệu đỏ ở Đơn hàng và Sản phẩm & kho; tự cập nhật 15 giây và có thông báo khi xuất hiện đơn mới.
+- Dấu đã đọc lưu MySQL riêng từng nhóm, không thay trạng thái đơn/thanh toán.
+- Kiểm thử commerce JSON và MySQL disposable database đạt: chặn khách chưa đăng nhập, cache no-store, xem danh sách không xóa dấu, đơn không tồn tại không xóa dấu, hai nhóm độc lập và đọc lặp an toàn.
+- Trình duyệt xác nhận đơn thử mới làm cả hai huy hiệu tăng 1 lên 2, hiện thông báo không cần tải lại trang, không lỗi console. Dữ liệu thử tách riêng.
+- Đã cập nhật D:/fruitwrap_web và bổ sung bảng admin_notification_reads; sao lưu code ngoài dự án tại D:/fruitwrap_web-backups.
+
+ĐIỀU CHỈNH THÔNG BÁO — 12/12/2026
+- Thay nhóm Sản phẩm & kho bằng Tư vấn theo yêu cầu; giữ nhóm Đơn hàng. Thông báo tư vấn lấy từ yêu cầu khách gửi, độc lập với đơn hàng.
+- Mở tư vấn chỉ đánh dấu các yêu cầu đang hiển thị; bộ lọc không xóa dấu của yêu cầu ngoài kết quả, CSV không đánh dấu đã đọc. Sản phẩm & kho không còn huy hiệu.
+- Kiểm thử commerce và MySQL database tạm đều đạt cho luồng Tư vấn/Đơn hàng; đã cập nhật bản D:/fruitwrap_web.

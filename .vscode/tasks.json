@@ -4,7 +4,7 @@
     "label": "Chạy website PHP",
     "type": "shell",
     "command": "php",
-    "args": ["-S", "127.0.0.1:8000", "-t", "public"],
+    "args": ["-S", "127.0.0.1:8080", "-t", "public"],
     "options": {"cwd": "${workspaceFolder}"},
     "problemMatcher": [],
     "presentation": {"reveal": "always", "panel": "dedicated"}

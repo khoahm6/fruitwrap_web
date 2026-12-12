@@ -45,7 +45,7 @@ def check(condition, message):
     print('PASS:', message)
 
 with tempfile.TemporaryDirectory(prefix='fruitwrap-check-') as temp:
-    env = dict(os.environ, ADMIN_PASSWORD_HASH=password_hash, LEAD_STORAGE_DIR=temp)
+    env = dict(os.environ, DB_DRIVER='json', ADMIN_PASSWORD_HASH=password_hash, LEAD_STORAGE_DIR=temp)
     log_path = Path(temp) / 'server.log'
     with log_path.open('w+b') as log:
         server = subprocess.Popen([php, '-S', f'127.0.0.1:{port}', '-t', str(root / 'public')], cwd=root, env=env, stdout=log, stderr=log)
@@ -58,17 +58,41 @@ with tempfile.TemporaryDirectory(prefix='fruitwrap-check-') as temp:
                     time.sleep(.1)
             else:
                 raise RuntimeError('PHP server did not start')
-            check(status == 200 and 'Doanh Nghiệp A' in home and '180đ' in home, 'Home renders configured brand and illustrative prices')
+            check(status == 200 and 'Doanh Nghiệp A' in home and 'products.php' in home, 'Home renders brand and navigation to separate product page')
             check('frame-ancestors' in headers['Content-Security-Policy'], 'Security headers present')
             check('HttpOnly' in headers['Set-Cookie'] and 'SameSite=Lax' in headers['Set-Cookie'], 'Session cookie protected')
             check('data-unconfigured="true"' in home and 'https://zalo.me/123456789' not in home, 'Placeholder Zalo does not create an invalid contact link')
-            for path in ['assets/style.css','assets/app.js','assets/favicon.svg','assets/hero.svg','assets/guava.svg','assets/mango.svg','assets/plum.svg','assets/custom.svg','assets/packing.svg','privacy.php']:
+            for path in ['assets/style.css','assets/app.js','assets/favicon.svg','assets/hero.svg','assets/guava.svg','assets/mango.svg','assets/plum.svg','assets/custom.svg','assets/packing.svg','privacy.php','products.php','about.php','guide.php','contact.php','faq.php','product.php?id=guava']:
                 check(request('/'+path)[0] == 200, 'Available resource: '+path)
             for path in ['/config.php','/config.local.php','/app/products.php','/storage/leads.jsonl','/tools/password.php','/../config.php']:
                 check(request(path)[0] == 404, 'Private source/data inaccessible: '+path)
             check(request('/consult.php')[0] == 405, 'Form endpoint rejects GET')
             check('Đăng nhập' in request('/admin.php?export=csv')[1], 'CSV export requires login')
-            token = csrf(home)
+            _, contact, _ = request('/contact.php')
+            token = csrf(contact)
+            check('action="consult.php"' not in home and 'class="product-card"' not in home, 'Homepage no longer embeds consultation or product catalog')
+            for page in ['products.php','about.php','guide.php','contact.php','faq.php']:
+                check('href="'+page+'"' in home, 'Homepage links to standalone page: '+page)
+            _, catalog, _ = request('/products.php')
+            for category, label in [('foam-wrap','Bao xốp'),('rubber-band','Thun')]:
+                check('products.php?category='+category in catalog and label in catalog, 'Primary category available: '+category)
+            _, mango_catalog, _ = request('/products.php?category=fruit-wrap&fruit=mango')
+            check('Bọc xốp lưới cho xoài' in mango_catalog and 'class="product-card"' in mango_catalog and 'name="fruit"' in mango_catalog and 'BX-OI' not in mango_catalog, 'Fruit selector is nested inside the requested product category')
+            _, box_catalog, _ = request('/products.php?category=rubber-band')
+            check('THUN-100' in box_catalog and 'BX-OI' not in box_catalog, 'Rubber bands category excludes foam sleeves')
+            check(request('/products.php?category=missing')[0] == 404 and request('/products.php?category=fruit-wrap&fruit=invalid')[0] == 404, 'Invalid category and fruit filters return 404')
+            _, details, _ = request('/product.php?id=guava')
+            check('id="variant-select"' in details and 'value="mango"' in details and 'value="rubber-band"' not in details, 'Product variant switcher stays within its product category')
+            def primary_nav(body):
+                nav = re.search(r'<nav id="navigation".*?</nav>', body, re.S).group(0)
+                return re.findall(r'href="([^"]+)"', nav)
+            for page in ['/about.php','/products.php','/contact.php','/cart.php','/checkout.php','/privacy.php','/sales-policy.php','/admin.php']:
+                _, page_body, _ = request(page)
+                check(primary_nav(page_body) == primary_nav(home) and 'class="site-masthead"' in page_body, 'Shared fixed navigation: '+page)
+            check('product.php?id=guava' in catalog and 'product-dialog' not in catalog, 'Product details open a standalone PHP page')
+            _, selected_contact, _ = request('/contact.php?product=mango')
+            check('value="mango" selected' in selected_contact, 'Product consultation preselects requested product on contact page')
+            check(request('/product.php?id=missing')[0] == 404, 'Unknown product detail returns 404')
             valid = dict(csrf=token, name='Khách kiểm thử', phone='0901234567', product='guava', quantity='1000', message='=1+1', consent='1', website='')
             status, body, _ = request('/consult.php', dict(valid, csrf='invalid'))
             check('Phiên làm việc đã hết hạn' in body and not (Path(temp)/'leads.jsonl').exists(), 'Invalid CSRF cannot persist lead')

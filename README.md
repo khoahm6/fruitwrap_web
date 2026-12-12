@@ -1,127 +1,147 @@
-# Website PHP — Doanh Nghiệp A
+# Website Bao xốp & Thun — PHP monolithic B–C–E + MySQL
 
-Website giới thiệu **bọc xốp lưới đóng gói trái cây**, với sản phẩm cho ổi, xoài, mận. PHP thuần, CSS và JavaScript, không cần Composer, Node, MySQL hoặc framework để chạy. Yêu cầu PHP 8.2 trở lên có session và JSON.
+Ứng dụng có hai danh mục **Bao xốp** và **Thun** dưới dạng nút đơn giản, không có hình trên nút danh mục. Loại trái là kiểu bên trong Bao xốp. Sản phẩm cụ thể vẫn có ảnh, giá, quy cách và tồn kho riêng.
 
-## 1. Chạy bằng VS Code trên Windows
+Đã có giỏ hàng, đặt hàng, COD/chuyển khoản thủ công, phí giao hàng, quản trị sản phẩm/ảnh, đơn hàng, tồn kho, yêu cầu tư vấn và tài khoản admin lưu bằng mã băm.
 
-1. Mở VS Code → **File → Open Folder** → chọn thư mục `fruitwrap-php` (thư mục chứa README này).
-2. Nếu chưa có PHP: tải bản Windows từ [trang PHP chính thức](https://www.php.net/downloads.php). Giải nén vào thư mục riêng, ví dụ `C:\php`, thêm thư mục vào PATH rồi mở lại terminal VS Code. Có thể dùng PHP có sẵn trong XAMPP.
-3. Chọn **Terminal → New Terminal**, kiểm tra:
+## Chạy trên máy hiện tại
 
-```powershell
-php -v
-php -S 127.0.0.1:8000 -t public
-```
+Bản nâng cấp nằm trong **Web_Project**. PHP đã bật pdo_mysql. MySQL chạy bằng Docker tại `127.0.0.1:3307`; database `fruitwrap` đã có các bảng và dữ liệu sản phẩm mẫu. Mật khẩu admin chưa được đặt, để chủ website tự chọn.
 
-4. Truy cập **http://127.0.0.1:8000**. Giữ terminal chạy; dừng bằng `Ctrl+C`. Có thể dùng **Terminal → Run Task → Chạy website PHP**.
-
-Nếu dùng XAMPP và chưa thêm PATH:
+Mở thư mục Web_Project trong VS Code. Nếu Docker đã dừng, mở Docker Desktop rồi chạy:
 
 ```powershell
-& 'C:\xampp\php\php.exe' -S 127.0.0.1:8000 -t public
+docker compose up -d
 ```
 
-Máy thực hiện dự án này đã có PHP portable để kiểm thử tại thư mục `tmp/php-fruitwrap-runtime` bên cạnh thư mục dự án. Từ terminal mở tại `fruitwrap-php`, có thể chạy ngay:
+Tạo mật khẩu admin lần đầu trong terminal:
 
 ```powershell
-& '..\tmp\php-fruitwrap-runtime\php.exe' -S 127.0.0.1:8000 -t public
+php tools/admin.php
 ```
 
-PHP tích hợp server chỉ dành cho phát triển. Không dùng extension Live Server để chạy PHP: extension đó phục vụ tệp tĩnh và không xử lý PHP.
-
-## 2. Chức năng có sẵn
-
-- Giao diện tiếng Việt thích ứng desktop, tablet, điện thoại; menu di động và liên kết bỏ qua điều hướng.
-- Danh mục sản phẩm; lọc loại trái; tìm kiếm không phân biệt dấu; cửa sổ xem chi tiết và chọn sản phẩm vào form.
-- Form kiểm tra dữ liệu ở server, token CSRF, ô chống bot, đồng ý liên hệ và giới hạn một yêu cầu mỗi IP trong 60 giây.
-- Lưu yêu cầu vào `storage/leads.jsonl` có khóa tệp, nằm ngoài thư mục công khai.
-- Trang quản trị có mật khẩu băm, giới hạn đăng nhập sai, hết phiên sau 30 phút không hoạt động; tìm yêu cầu và xuất CSV UTF-8 để mở bằng Excel.
-- Nút Zalo mở `zalo.me` với số hợp lệ. Không tự động nhắn tin, không có Zalo OA API.
-- Trang chính sách riêng tư mẫu, tiêu đề SEO, mô tả, favicon và hình minh họa SVG trong dự án, không lệ thuộc nguồn ảnh bên ngoài.
-
-## 3. Cập nhật doanh nghiệp, Zalo và nội dung
-
-Trong terminal, tạo cấu hình riêng:
+Nhập mật khẩu riêng hai lần (12–72 byte). Công cụ chỉ lưu **mã băm**, không in hoặc lưu mật khẩu gốc. Terminal có thể hiển thị ký tự khi gõ. Sau đó chạy:
 
 ```powershell
-Copy-Item config.local.example.php config.local.php
+php -S 127.0.0.1:8080 -t public
 ```
 
-Mở `config.local.php`, đổi tên doanh nghiệp, số điện thoại, email, địa chỉ và `zalo_phone`. Số Zalo chấp nhận dạng `0xxxxxxxxx` hoặc `84xxxxxxxxx`; phải là số di động Việt Nam thực tế có tài khoản Zalo. **`123456789` là số mẫu không hợp lệ**, nên nút hiện thông báo và đưa khách đến form, không giả vờ kết nối thành công. Cần kiểm tra trên điện thoại sau khi thay số.
+Mở **http://127.0.0.1:8080/** và **http://127.0.0.1:8080/admin.php**. Dừng server cũ bằng Ctrl+C trước nếu cổng đang được dùng. Chọn Terminal → Run Task → Chạy website PHP cũng được.
 
-Sửa danh mục trong `app/products.php`: tên, mã, loại, chiều dài, mô tả, giá (đồng/túi). Giá hiện tại: ổi 180đ, xoài 250đ, mận 120đ; tất cả là **giá giả định**, không phải báo giá thật. Chiều dài cũng là quy cách mẫu, không phải đường kính trái. Ảnh là hình vẽ minh họa xốp lưới quanh trái, cần thay ảnh chụp sản phẩm khi có.
+Nếu PHP trên máy khác chưa bật pdo_mysql, có thể chạy `./tools/serve.ps1` hoặc bật extension trong php.ini theo HUONG_DAN_MYSQL.md. Live Server không xử lý PHP. Server PHP tích hợp dùng cho phát triển cục bộ.
 
-Sửa văn bản giới thiệu và FAQ trong `public/index.php`, hình trong `public/assets`. Hiện website có chủ ý ghi nhãn mẫu trong nhiều vị trí. Khi đã xác nhận nội dung thực tế, sửa các nhãn và mô tả mẫu tương ứng rồi đặt `demo => false`; riêng cờ này không tự xóa mọi nhãn trong danh mục/FAQ. Xem lại `public/privacy.php` và công bố quy trình lưu/xóa dữ liệu thực tế.
+## Cài bản ZIP trên máy mới
 
-## 4. Kích hoạt trang quản trị
-
-Từ terminal, tạo mã băm cho mật khẩu riêng (ít nhất 12 ký tự):
+Cần PHP 8.2+ với PDO MySQL và MySQL 8.x. Quy trình Docker cục bộ:
 
 ```powershell
-php tools/password.php
+php tools/configure-mysql.php
+docker compose up -d --wait
+php tools/database.php
+php tools/admin.php
+php -S 127.0.0.1:8080 -t public
 ```
 
-Nhập mật khẩu khi công cụ hỏi. Terminal có thể hiển thị ký tự lúc gõ; không đưa mật khẩu vào dòng lệnh hoặc gửi cho người khác. Sao chép **mã băm** được in ra vào trường `admin_password_hash` trong `config.local.php`, đặt trong dấu nháy đơn. Không đặt mật khẩu thô vào cấu hình. Truy cập **http://127.0.0.1:8000/admin.php** và đăng nhập bằng mật khẩu đã chọn.
+configure-mysql.php tạo mật khẩu database ngẫu nhiên trong `.env` và `config.local.php`, không ghi đè cấu hình MySQL đã có. Đợi MySQL sẵn sàng rồi khởi tạo bảng. Nếu kết nối lỗi ngay sau khi khởi động, chờ Docker báo healthy rồi chạy lại database.php. Nếu có dữ liệu JSON cũ, công cụ yêu cầu sao lưu và dùng `php tools/database.php --import-json`.
 
-Không có mật khẩu mặc định. Trang quản trị bị khóa cho đến khi được cấu hình. Mỗi địa chỉ mạng được thử tối đa 5 lần sai trong 15 phút. Khách cùng chung mạng cũng chịu cùng giới hạn. Sau khi tạo mã băm, đóng/xóa lịch sử terminal nếu cần.
+Bản ZIP không chứa `.env`, `config.local.php`, mật khẩu hoặc dữ liệu khách hàng. Tệp schema tại `database/schema.sql`. Xem **HUONG_DAN_MYSQL.md** nếu sử dụng MySQL cài trực tiếp hoặc trên hosting.
 
-Form chỉ lưu tại website. Người quản trị cần chủ động kiểm tra danh sách. Xuất CSV theo bộ lọc hiện tại; trường có ký tự công thức được vô hiệu hóa khi xuất để giảm nguy cơ công thức Excel. Không có quản lý đơn hàng, thanh toán, tồn kho hoặc gửi email/Zalo tự động.
+## Các trang và chức năng
 
-## 5. Cấu trúc
+| Trang | URL |
+|---|---|
+| Trang chủ | `/` hoặc `/index.php` |
+| Bao xốp và Thun | `/products.php` |
+| Một danh mục | `/products.php?category=foam-wrap` hoặc `rubber-band` |
+| Chi tiết / đổi kiểu sản phẩm | `/product.php?id=...` |
+| Giới thiệu, hướng dẫn, giải đáp | `/about.php`, `/guide.php`, `/faq.php` |
+| Tư vấn / Zalo | `/contact.php` |
+| Giỏ / thanh toán | `/cart.php`, `/checkout.php` |
+| Biên nhận trong phiên đặt hàng | `/order.php?token=...` |
+| Đăng nhập, yêu cầu tư vấn và CSV | `/admin.php` |
+| Thêm/sửa/ẩn sản phẩm, giá, ảnh, sổ kho | `/admin-products.php` |
+| Xử lý đơn, trạng thái tiền, lịch sử, CSV | `/admin-orders.php` |
+| Biểu phí và tài khoản chuyển khoản | `/admin-settings.php` |
+| Chính sách mẫu | `/sales-policy.php`, `/privacy.php` |
 
-```text
-fruitwrap-php/
-  app/                 Hàm dùng chung và danh mục
-  public/              Document root: chỉ thư mục này được công khai
-    assets/            CSS, JavaScript, hình SVG
-    index.php          Trang giới thiệu
-    consult.php        Nhận form (POST)
-    admin.php          Quản trị và xuất CSV
-    privacy.php        Chính sách mẫu
-  storage/             Yêu cầu tư vấn và trạng thái giới hạn đăng nhập
-  tools/               Tạo mã băm; tạo lại hình SVG (Python, tùy chọn)
-  tests/               Kiểm thử HTTP với dữ liệu tạm
-  config.php           Cấu hình mặc định
-  config.local.php     Cấu hình riêng, tự tạo và không đưa lên Git
-  CAU_HOI_KHACH_HANG.txt  Bộ câu hỏi để chốt nhu cầu
-```
+Navbar chính giống nhau và giữ ở đầu khi cuộn trên mọi trang; quản trị có thêm hàng menu phụ. Mỗi trang có điểm vào PHP riêng, giao diện dùng chung.
 
-## 6. Kiểm tra
+## Mật khẩu admin
 
-Kiểm tra cú pháp PHP và JavaScript nếu máy có Node:
+`php tools/admin.php` chỉ tạo mật khẩu khi chưa có admin. Mật khẩu được băm bằng `password_hash(..., PASSWORD_DEFAULT)` và lưu nguyên chuỗi vào `admins.password_hash` (255 ký tự). Đăng nhập dùng `password_verify()`; không băm lại bằng salt mới rồi so chuỗi, không dùng MD5/SHA-256 để lưu mật khẩu.
+
+Đổi mật khẩu khi có quyền truy cập terminal máy chủ:
 
 ```powershell
-Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }
-node --check public/assets/app.js
+php tools/admin.php --reset
 ```
 
-Chạy kiểm thử luồng HTTP, CSRF, dữ liệu không hợp lệ, lưu form, đăng nhập, xuất CSV, giới hạn gửi và bảo vệ dữ liệu. Cần Python 3; công cụ dùng thư mục tạm, tự khởi động/dừng PHP, không ghi dữ liệu thử vào storage thật:
+Cần nhập và xác nhận mật khẩu mới. Phiên admin cũ mất hiệu lực sau khi đặt lại. Không có mật khẩu mặc định. Đăng nhập sai 5 lần trong 15 phút bị giới hạn theo địa chỉ mạng. Phiên hết sau 30 phút không hoạt động. Giới hạn đăng nhập được lưu trong MySQL.
+
+`tools/password.php` chỉ là công cụ tương thích cũ để in mã băm cho chế độ JSON; với MySQL dùng tools/admin.php, không cần dán mã băm vào cấu hình. Chưa có gửi email khôi phục tự động.
+
+## Danh mục, sản phẩm và dữ liệu cũ
+
+- Danh mục hiện tại: `foam-wrap` = Bao xốp; `rubber-band` = Thun. Kiểu xoài/ổi/mận/dùng chung nằm bên trong nhóm sản phẩm.
+- Khi thêm sản phẩm, chọn nhóm, kiểu và đơn vị bán (túi/thùng/cái/gói). Giá và tồn thuộc từng SKU. Để giá trống nếu chỉ nhận báo giá; giá 0 là miễn phí.
+- Ảnh JPG/PNG/WebP tối đa 5 MB và 4096 × 4096 pixel, không nhận SVG tải lên. Tăng upload_max_filesize/post_max_size trong php.ini nếu máy chủ giới hạn thấp hơn. Ảnh lưu ngoài public, phục vụ qua image.php.
+- Điều chỉnh kho theo chênh lệch và lý do; đơn mới giữ kho, hủy hoàn kho một lần. Đơn đang giao chỉ hoàn kho khi đã xác nhận nhận đủ hàng trả lại.
+- Các SKU cũ trong nhóm Bao trái được chuyển sang Bao xốp và giữ mã, giá, tồn. Thùng xốp/túi ni lông cũ bị ẩn khỏi cửa hàng, vẫn giữ trong quản trị và lịch sử, không tự chuyển thành Thun. Có thể phân loại lại khi doanh nghiệp xác nhận.
+- Cửa hàng mới có năm SKU mẫu: ổi, xoài, mận, bao theo quy cách và thun. Quy cách, giá và tồn là dữ liệu minh họa.
+
+## Đơn hàng, giao và thanh toán
+
+Luồng đơn: Mới đặt → Đã xác nhận → Đang giao → Hoàn tất. Hủy trước hoàn tất theo điều kiện giao/nhận lại hàng. Không mở lại đơn hủy. Đơn hoàn tất cần đã thu tiền. Đơn hủy đã thu tiền cần doanh nghiệp xử lý hoàn thực tế rồi ghi nhận đã hoàn.
+
+Sản phẩm, giá và đơn vị của đơn lưu theo lúc đặt, không đổi theo giá danh mục hiện tại. Gửi lại cùng POST không tạo đơn thứ hai. Giá/phí thay đổi trong khi người mua đang điền form buộc kiểm tra tổng mới trước khi đặt lại.
+
+COD bật sẵn. Chuyển khoản chỉ hiện khi đủ ngân hàng, số tài khoản và chủ tài khoản. Doanh nghiệp đối soát tiền thủ công; chọn chuyển khoản không đồng nghĩa đã trả. Website không tự chuyển/hoàn tiền và chưa tích hợp cổng thanh toán.
+
+Phí giao mẫu: 30.000đ cho 1.000 đơn vị sản phẩm đầu, thêm 10.000đ mỗi nhóm tiếp theo; miễn phí khi tiền hàng từ 500.000đ; nhận tại kho không phí nếu bật. Đây là biểu phí cửa hàng theo số đơn vị, chưa theo cân nặng/thể tích hoặc API hãng vận chuyển. Thay biểu phí và chính sách thực tế trước khi bán.
+
+## Dữ liệu và kiến trúc
+
+MySQL lưu các bảng products, orders, order_items, inventory_movements, shop_settings, leads, admins, admin_login_attempts và shop_meta. Mỗi lần lưu đơn/tồn nằm trong transaction InnoDB với khóa ở hàng điều phối để tránh bán vượt tồn. SQL dùng prepared statements. JSON chỉ còn cho đọc/chuyển dữ liệu cũ và kiểm thử tương thích, không tự dùng khi MySQL lỗi.
+
+- `public/*.php`: điểm vào HTTP.
+- `app/Boundary/Pages`, `Layouts`: HTML/giao diện và navbar/footer.
+- `app/Control`: xử lý yêu cầu, giỏ, đặt đơn và nghiệp vụ.
+- `app/Entity`: dữ liệu, PDO MySQL, repository và tài khoản.
+- `database/schema.sql`: cấu trúc database.
+- `storage/images`: ảnh tải lên, ngoài web root.
+
+Xem KIEN_TRUC_BCE.md. Muốn chỉnh HTML đăng nhập, sửa `app/Boundary/Pages/admin.php`; muốn sửa xử lý đăng nhập, xem `app/Control/admin.php` và `app/Entity/AdminRepository.php`.
+
+## Trước khi vận hành thật
+
+Thay tên doanh nghiệp, số Zalo mẫu 123456789, ảnh, quy cách, giá, tồn kho và chính sách bằng dữ liệu đã duyệt. Cấu hình trong config.local.php và các trang Boundary. Tắt demo sau khi cập nhật nội dung mẫu; cờ này không tự viết lại giới thiệu/FAQ.
+
+Hosting phải có PHP/PDO MySQL, HTTPS và DocumentRoot chỉ trỏ vào public; app, database, tools, storage và cấu hình không được công khai. Sao lưu MySQL, ảnh và cấu hình riêng. Docker dùng named volume để giữ dữ liệu; `docker compose stop` dừng dịch vụ và giữ dữ liệu. Thư mục storage không còn là toàn bộ dữ liệu cửa hàng.
+
+## Kiểm tra
 
 ```powershell
 python tests/smoke.py --php php
+python tests/commerce.py --php php
+python tests/catalog_migration.py --php php
+python tests/mysql_integration.py --php php
 ```
 
-Hoặc truyền đường dẫn đầy đủ đến `php.exe` qua `--php`.
+Ba bộ đầu tự chọn JSON và thư mục tạm để kiểm tra tương thích/nghiệp vụ. Bộ MySQL dùng dịch vụ Docker của dự án, tạo database thử riêng có tên ngẫu nhiên, kiểm tra mật khẩu băm, xác thực, đơn, tồn, transaction và reset phiên rồi dọn database thử. Không chạy kiểm thử phá dữ liệu trên database vận hành.
 
-## 7. Đưa lên hosting PHP
+Website chưa được đưa lên Internet. Xem KET_QUA_KIEM_TRA.txt và CAU_HOI_KHACH_HANG.txt để chốt nội dung/thương mại thực tế.
 
-1. Chọn hosting PHP còn được hỗ trợ và HTTPS; upload dự án.
-2. Cấu hình **DocumentRoot trỏ đến `fruitwrap-php/public`**, giữ `app`, `storage`, cấu hình, `tools`, `tests` bên ngoài web root. Không upload cả dự án vào thư mục công khai rồi trông chờ `.htaccess` bảo vệ: máy chủ khác nhau có thể không đọc tệp đó.
-3. Nếu hosting chỉ có `public_html`, đặt các tệp bên trong `public` vào `public_html`; đặt `app`, `storage`, `config.php`, `config.local.php` cạnh `public_html` để giữ quan hệ một cấp thư mục. Không công khai các thư mục khác.
-4. Cho tài khoản PHP quyền đọc cấu hình và đọc/ghi `storage`; không cấp quyền công khai rộng hơn cần thiết. `storage` phải tồn tại để giới hạn đăng nhập hoạt động.
-5. Thiết lập mật khẩu, thông tin doanh nghiệp và nội dung thật; dùng HTTPS, tắt `display_errors` và bật log lỗi ở máy chủ. Bảo vệ cả bản sao lưu và tệp cấu hình.
-6. Thử gửi form, kiểm tra trong quản trị, thử CSV và Zalo trên điện thoại. Chốt chính sách dữ liệu trước khi tiếp nhận khách thật.
+Yêu cầu mật khẩu admin mới: giữ giới hạn 12–72 byte, bắt buộc có chữ, số 0–9 và ít nhất một ký tự đặc biệt như !, @, #. Khoảng trắng không được tính là ký tự đặc biệt. Quy tắc áp dụng khi tạo hoặc đặt lại mật khẩu; đăng nhập vẫn dùng password_verify với mã băm hiện có.
 
-Nên đặt tại gốc tên miền. Khi đặt trong thư mục con, thử lại đường dẫn và cấu hình máy chủ. Tránh phục vụ các tệp `.php` như văn bản tĩnh.
+Mật khẩu mới còn bắt buộc có ít nhất một chữ viết hoa (hỗ trợ chữ hoa tiếng Việt); không bắt buộc thêm chữ thường.
 
-Dữ liệu JSONL phù hợp website giới thiệu quy mô nhỏ. Khi tăng lưu lượng, có nhiều nhân viên hoặc cần sửa trạng thái/đơn hàng, nên chuyển sang cơ sở dữ liệu và phân quyền. Sao lưu `storage/leads.jsonl` an toàn; việc xóa thông tin hiện thực hiện bởi người vận hành khi website tạm dừng nhận form, chưa có nút xóa trong quản trị.
+## Thông báo quản trị
 
-## 8. Xử lý lỗi thường gặp
+Sau khi đăng nhập, thanh quản trị hiển thị huy hiệu đỏ ở Tư vấn và Đơn hàng, cập nhật mỗi 15 giây khi tab đang hiển thị. Có yêu cầu tư vấn hoặc đơn hàng mới sẽ hiện thông báo và liên kết đến mục tương ứng.
 
-- `php is not recognized`: thêm PHP vào PATH, mở terminal mới hoặc dùng đường dẫn đầy đủ đến `php.exe`.
-- Không mở được cổng 8000: đổi sang `php -S 127.0.0.1:8080 -t public` và mở cổng 8080.
-- Form không lưu: kiểm tra quyền ghi `storage`, log PHP và dung lượng máy chủ.
-- Không đăng nhập được: xác nhận đã đặt mã băm, không phải mật khẩu thô; chờ hết 15 phút nếu bị giới hạn. Kiểm tra quyền ghi storage.
-- Zalo không mở: thay số mẫu bằng số di động thật có tài khoản Zalo, thử trực tiếp trên thiết bị có Zalo.
-
-Chưa triển khai lên Internet, chưa có thông tin doanh nghiệp hay đơn hàng thật. Xem `CAU_HOI_KHACH_HANG.txt` trước khi chốt phiên bản vận hành.
+- Tư vấn: đếm yêu cầu chưa đọc; mở trang tư vấn đánh dấu đã đọc những yêu cầu đang hiển thị. Tìm kiếm chỉ đánh dấu các kết quả hiển thị; xuất CSV không đánh dấu đã đọc.
+- Đơn hàng: đếm đơn chưa mở chi tiết; mở danh sách hoặc xuất CSV không xóa dấu chưa đọc.
+- Sản phẩm & kho không có huy hiệu và không thay đổi trạng thái đã đọc.
+- Hai nhóm được đánh dấu độc lập. Trạng thái lưu cho tài khoản admin chung trong MySQL, giữ qua tải lại trang và đăng nhập lại. Số lớn hơn 99 hiển thị 99+.
+- Lần đầu bật chức năng, đơn/yêu cầu cũ chưa có dấu đã đọc cũng được tính. “Chưa đọc” độc lập với trạng thái xử lý/thanh toán.
+- Nâng cấp database của bản cũ bằng `php tools/database.php --schema-only`. Lệnh chỉ bổ sung bảng còn thiếu, không nạp lại dữ liệu mẫu hoặc đổi mật khẩu. Bản D:/fruitwrap_web đã được nâng cấp.
