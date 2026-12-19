@@ -19,8 +19,9 @@ function admin_notifications(array $state): array {
     foreach ($state['orders'] as $id=>$order) {
         if (!isset($reads['orders'][$id])) $unread['orders'][] = (string)$id;
     }
-    foreach (read_leads() as $lead) {
-        if (!isset($reads['leads'][$lead['id']])) $unread['leads'][] = (string)$lead['id'];
+    $ids = uses_mysql() ? mysql_connection()->query('SELECT id FROM leads')->fetchAll(PDO::FETCH_COLUMN) : array_column(read_leads(), 'id');
+    foreach ($ids as $id) {
+        if (!isset($reads['leads'][$id])) $unread['leads'][] = (string)$id;
     }
     return $unread;
 }

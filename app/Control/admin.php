@@ -25,11 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $loggedIn = admin_session_valid();
 if ($loggedIn) $_SESSION['admin_last'] = time();
 $leads = [];
-if ($loggedIn) { try { $leads = read_leads(); } catch (Throwable $exception) { $error = 'Không đọc được dữ liệu. Kiểm tra quyền truy cập storage.'; } }
+if ($loggedIn) { try { $leads = read_leads(); } catch (Throwable $exception) { $error = 'Không đọc được yêu cầu. Kiểm tra khóa mã hóa và kết nối dữ liệu.'; } }
 $query = is_string($_GET['q'] ?? null) ? trim(substr($_GET['q'], 0, 240)) : '';
 if ($query !== '') $leads = array_values(array_filter($leads, fn($row) => stripos($row['name'].' '.$row['phone'].' '.$row['product'].' '.$row['message'], $query) !== false));
 $names = array_column($products, 'name', 'id'); $names['unsure'] = 'Cần tư vấn thêm';
-if ($loggedIn && ($_GET['export'] ?? '') === 'csv') {
+if ($loggedIn && !$error && ($_GET['export'] ?? '') === 'csv') {
     header('Content-Type: text/csv; charset=UTF-8'); header('Content-Disposition: attachment; filename="yeu-cau-tu-van.csv"');
     $out = fopen('php://output', 'wb'); fwrite($out, "\xEF\xBB\xBF");
     fputcsv($out, ['Thời gian','Họ tên','Điện thoại','Sản phẩm','Số lượng','Nội dung'], ',', '"', '');

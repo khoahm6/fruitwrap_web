@@ -67,6 +67,7 @@ def check(condition, message):
     print('PASS:', message)
 
 with tempfile.TemporaryDirectory(prefix='fruitwrap-commerce-') as temp:
+    (Path(temp)/'lead-v1.key').write_bytes(os.urandom(32))
     env = dict(os.environ, DB_DRIVER='json', ADMIN_PASSWORD_HASH=hashed, LEAD_STORAGE_DIR=temp)
     def state():
         return json.loads((Path(temp)/'shop.json').read_text(encoding='utf-8'))

@@ -45,6 +45,7 @@ def check(condition, message):
     print('PASS:', message)
 
 with tempfile.TemporaryDirectory(prefix='fruitwrap-check-') as temp:
+    (Path(temp)/'lead-v1.key').write_bytes(os.urandom(32))
     env = dict(os.environ, DB_DRIVER='json', ADMIN_PASSWORD_HASH=password_hash, LEAD_STORAGE_DIR=temp)
     log_path = Path(temp) / 'server.log'
     with log_path.open('w+b') as log:
@@ -103,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='fruitwrap-check-') as temp:
             _, body, _ = request('/consult.php', dict(valid, name='<script>alert(1)</script>'))
             check('Đã lưu yêu cầu của bạn' in body, 'Valid form stored and redirects to success')
             rows = (Path(temp)/'leads.jsonl').read_text(encoding='utf-8').splitlines()
-            check(len(rows) == 1 and json.loads(rows[0])['quantity'] == '1000', 'Exactly one durable lead written')
+            check(len(rows) == 1 and json.loads(rows[0])['message'].startswith('enc:v1:') and '<script>' not in rows[0] and valid['phone'] not in rows[0], 'Exactly one durable lead written')
             _, body, _ = request('/consult.php', dict(valid, csrf=csrf(body)))
             check('chờ một phút' in body and len((Path(temp)/'leads.jsonl').read_text(encoding='utf-8').splitlines()) == 1, 'Duplicate rate limit prevents second write')
             _, login, _ = request('/admin.php')

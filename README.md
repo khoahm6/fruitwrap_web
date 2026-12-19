@@ -145,3 +145,12 @@ Sau khi đăng nhập, thanh quản trị hiển thị huy hiệu đỏ ở Tư 
 - Hai nhóm được đánh dấu độc lập. Trạng thái lưu cho tài khoản admin chung trong MySQL, giữ qua tải lại trang và đăng nhập lại. Số lớn hơn 99 hiển thị 99+.
 - Lần đầu bật chức năng, đơn/yêu cầu cũ chưa có dấu đã đọc cũng được tính. “Chưa đọc” độc lập với trạng thái xử lý/thanh toán.
 - Nâng cấp database của bản cũ bằng `php tools/database.php --schema-only`. Lệnh chỉ bổ sung bảng còn thiếu, không nạp lại dữ liệu mẫu hoặc đổi mật khẩu. Bản D:/fruitwrap_web đã được nâng cấp.
+
+
+## Mã hóa yêu cầu tư vấn
+
+Bật extension=sodium trong php.ini và khởi động lại PHP. Khi cài mới, sau khi tạo bảng MySQL, chạy `php tools/encrypt-leads.php --init` trước khi nhận hoặc nhập yêu cầu. Nếu cần nhập JSON cũ vào MySQL trống, chạy `php tools/database.php --schema-only`, sau đó tạo khóa rồi nhập dữ liệu. Bản D:/fruitwrap_web đã khởi tạo khóa. Chạy `php tools/encrypt-leads.php` để kiểm tra và chuyển các dòng MySQL cũ còn ở dạng rõ.
+
+Giữ tệp storage/lead-v1.key ngoài public và Git. Sao lưu khóa riêng ở nơi bảo mật. Khi chuyển máy hoặc khôi phục MySQL, cần khôi phục đúng khóa cũ trước khi chạy web. Không tạo lại hoặc đổi khóa tùy ý. Lệnh kiểm tra không chuyển đổi bản sao lưu JSON cũ. Các bản sao cũ và CSV có thể chứa dữ liệu rõ.
+
+Ứng dụng dùng Sodium XChaCha20-Poly1305, gắn mã yêu cầu vào dữ liệu xác thực. Bảng leads lưu họ tên, điện thoại, sản phẩm, số lượng và nội dung trong cột message có tiền tố enc:v1:. Các cột name, phone, product, quantity để trống. Mã yêu cầu, thời gian, cờ đồng ý và mã băm IP được giữ để vận hành. Dùng HTTPS khi triển khai để bảo vệ đường truyền.

@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory(prefix='fruitwrap-mysql-test-') as temporary:
     for directory in ['app','public','tools','database']:
         shutil.copytree(source_root/directory,root/directory)
     shutil.copy2(source_root/'config.php',root/'config.php')
+    (Path(temporary)/'lead-v1.key').write_bytes(os.urandom(32))
     env=dict(os.environ,DB_DRIVER='mysql',DB_HOST='127.0.0.1',DB_PORT=published_port,DB_NAME=database,DB_USER='fruitwrap',DB_PASSWORD=dotenv['MYSQL_PASSWORD'],LEAD_STORAGE_DIR=temporary)
     password='Synthetic-MySQL-password-2026!'
     server=None
@@ -118,6 +119,8 @@ with tempfile.TemporaryDirectory(prefix='fruitwrap-mysql-test-') as temporary:
             lead=dict(csrf=token,name='MySQL Test',phone='0901234567',product='guava',quantity='10',message='Synthetic test only',consent='1',website='')
             _,saved,_=request('/consult.php',lead)
             check('Đã lưu yêu cầu' in saved and len(sql_json('SELECT id FROM leads'))==1,'Consultation is persisted in MySQL')
+            raw=sql_json('SELECT name,phone,product,quantity,message FROM leads')[0]
+            check(all(raw[k]=='' for k in ['name','phone','product','quantity']) and raw['message'].startswith('enc:v1:') and lead['message'] not in raw['message'], 'Consultation fields are encrypted in MySQL')
             _,limited,_=request('/consult.php',dict(lead,csrf=hidden(saved,'csrf')))
             check('chờ một phút' in limited,'MySQL consultation rate limit prevents duplicate writes')
             token=hidden(limited,'csrf')
@@ -149,7 +152,7 @@ with tempfile.TemporaryDirectory(prefix='fruitwrap-mysql-test-') as temporary:
             request('/admin.php?export=csv', who=admin)
             check(notification_counts()['leads']==1, 'Filtered-out consultations and CSV exports remain unread')
             _, consultations, _ = request('/admin.php', who=admin)
-            check('Chưa đọc' in consultations and notification_counts()==dict(orders=0,leads=0), 'Viewing consultations clears only the displayed consultation notifications')
+            check(lead['message'] in consultations and 'Chưa đọc' in consultations and notification_counts()==dict(orders=0,leads=0), 'Viewing consultations clears only the displayed consultation notifications')
             request('/admin.php', who=admin)
             check(notification_counts()==dict(orders=0,leads=0), 'Consultation read receipts persist and repeated visits are idempotent')
             _,detail,_=request('/admin-orders.php?id='+oid,who=admin)

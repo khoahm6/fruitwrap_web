@@ -12,7 +12,7 @@ function read_leads(): array {
         if (!flock($file, LOCK_SH)) throw new RuntimeException('Không thể khóa dữ liệu.');
         while (($line = fgets($file)) !== false) {
             $row = json_decode($line, true);
-            if (is_array($row)) $rows[] = $row;
+            if (is_array($row)) $rows[] = open_lead($row);
         }
     } finally { flock($file, LOCK_UN); fclose($file); }
     return array_reverse($rows);
@@ -31,7 +31,7 @@ function save_lead(array $lead): void {
                 throw new DomainException('Bạn vừa gửi yêu cầu. Vui lòng chờ một phút trước khi gửi lại.');
             }
         }
-        $data = json_encode($lead, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+        $data = db_json(seal_lead($lead)) . "\n";
         fseek($file, 0, SEEK_END);
         $offset = ftell($file);
         if (fwrite($file, $data) !== strlen($data) || !fflush($file)) {

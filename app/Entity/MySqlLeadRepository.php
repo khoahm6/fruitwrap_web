@@ -1,12 +1,14 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/LeadEncryption.php';
 
 function mysql_read_leads(): array {
     $rows=mysql_connection()->query('SELECT * FROM leads ORDER BY timestamp DESC,id DESC')->fetchAll();
     foreach ($rows as &$row) { $row['timestamp']=(int)$row['timestamp']; $row['consent']=(bool)$row['consent']; }
-    return $rows;
+    return array_map('open_lead', $rows);
 }
 function mysql_insert_lead(PDO $pdo, array $lead): void {
+    $lead = seal_lead($lead);
     $pdo->prepare('INSERT INTO leads (id,timestamp,created_at,name,phone,product,quantity,message,consent,ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)')
         ->execute([$lead['id'],$lead['timestamp'],$lead['created_at'],$lead['name'],$lead['phone'],$lead['product'],(string)$lead['quantity'],$lead['message'],(int)$lead['consent'],$lead['ip_hash']]);
 }
